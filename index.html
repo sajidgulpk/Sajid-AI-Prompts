@@ -1,1 +1,786 @@
-<h1>Sajid AI Prompts</h1>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sajid AI Prompts</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f172a;
+    --card-bg: #1e293b;
+    --text: #f8fafc;
+    --accent: #8b5cf6;
+    --accent-hover: #7c3aed;
+  }
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: 'Outfit', sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .header {
+    text-align: center;
+    padding: 2.5rem 1rem;
+    background: linear-gradient(135deg, rgba(30,41,59,0.95) 0%, rgba(15,23,42,0.95) 100%);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    border-bottom: 1px solid rgba(255,255,255,0.08);
+    backdrop-filter: blur(12px);
+  }
+  .header h1 {
+    margin: 0;
+    font-size: 2.5rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    background: linear-gradient(to right, #3b82f6, #d946ef, #f43f5e);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 4px 15px rgba(217, 70, 239, 0.3);
+  }
+  .header p {
+    color: #cbd5e1;
+    margin-top: 0.75rem;
+    font-size: 1.1rem;
+    font-weight: 300;
+    letter-spacing: 0.5px;
+  }
+  .gallery {
+    display: grid;
+    /* Made cards smaller */
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1.25rem;
+    padding: 2rem 1.5rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .card {
+    background-color: var(--card-bg);
+    border-radius: 1rem;
+    overflow: hidden;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+    cursor: pointer;
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+  .card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5), 0 0 20px rgba(139, 92, 246, 0.4);
+    border-color: rgba(139, 92, 246, 0.5);
+  }
+  .card img {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.5s ease;
+  }
+  .card.active {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    max-width: 600px;
+    z-index: 100;
+    box-shadow: 0 0 0 100vmax rgba(15,23,42,0.9), 0 20px 40px rgba(0,0,0,0.6);
+    border: 2px solid var(--accent);
+    cursor: default;
+  }
+  .card.active:hover {
+    transform: translate(-50%, -50%);
+  }
+  .card.active img {
+    aspect-ratio: 16/9;
+    object-fit: cover;
+  }
+  .prompt-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    top: 0;
+    background: rgba(15, 23, 42, 0.85);
+    backdrop-filter: blur(8px);
+    padding: 1.5rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .card.active .prompt-overlay {
+    opacity: 1;
+    pointer-events: auto;
+    /* when modal is active, overlay is the content area */
+    position: relative;
+    background: var(--bg);
+    padding: 2rem;
+  }
+  .prompt-content-wrapper {
+    background: rgba(30, 41, 59, 0.8);
+    border-radius: 1rem;
+    padding: 1.25rem;
+    border: 1px solid rgba(255,255,255,0.1);
+    max-height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+  .card.active .prompt-content-wrapper {
+    max-height: 400px;
+    background: transparent;
+    border: none;
+    padding: 0;
+  }
+  .prompt-scroll {
+    overflow-y: auto;
+    margin-bottom: 1.5rem;
+    padding-right: 0.5rem;
+  }
+  /* Custom Scrollbar */
+  .prompt-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+  .prompt-scroll::-webkit-scrollbar-track {
+    background: rgba(255,255,255,0.05);
+    border-radius: 6px;
+  }
+  .prompt-scroll::-webkit-scrollbar-thumb {
+    background: var(--accent);
+    border-radius: 6px;
+  }
+  .prompt-text {
+    font-size: 1.1rem;
+    line-height: 1.7;
+    color: #f8fafc;
+    font-weight: 300;
+  }
+  .copy-btn {
+    background: linear-gradient(135deg, var(--accent) 0%, #3b82f6 100%);
+    color: white;
+    border: none;
+    padding: 1rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    font-size: 1.1rem;
+    font-family: 'Outfit', sans-serif;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    margin-top: auto;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .copy-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(139, 92, 246, 0.5);
+    background: linear-gradient(135deg, #a855f7 0%, #60a5fa 100%);
+  }
+  .copy-btn:active {
+    transform: translateY(0);
+  }
+  .click-hint {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
+    padding: 0.25rem 0.6rem;
+    border-radius: 1rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    pointer-events: none;
+    border: 1px solid rgba(255,255,255,0.2);
+    z-index: 2;
+  }
+  .card.active .click-hint {
+    display: none;
+  }
+  .close-btn {
+    display: none;
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: rgba(0,0,0,0.6);
+    color: white;
+    border: 2px solid rgba(255,255,255,0.3);
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    line-height: 1;
+    cursor: pointer;
+    z-index: 10;
+    backdrop-filter: blur(4px);
+  }
+  .close-btn:hover {
+    background: rgba(255,0,0,0.8);
+    border-color: red;
+  }
+  .card.active .close-btn {
+    display: block;
+  }
+  @media (max-width: 640px) {
+    .gallery {
+      /* 2 columns on mobile */
+      grid-template-columns: repeat(2, 1fr);
+      padding: 1rem;
+      gap: 0.75rem;
+    }
+    .header {
+      padding: 1.5rem 1rem;
+    }
+    .header h1 {
+      font-size: 1.8rem;
+    }
+    .header p {
+      font-size: 0.9rem;
+    }
+    .prompt-text {
+      font-size: 1rem;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Sajid AI Prompts</h1>
+  <p>Tap any image to reveal its stunning AI prompt ✨</p>
+</div>
+
+<div class="gallery">
+  
+  <div class="card" onclick="openModal(this)">
+    <div class="click-hint">Tap to view</div>
+    <button class="close-btn" onclick="closeModal(event, this)">×</button>
+    <img src="promts%20%20and%20image/1/1.png" alt="Prompt Image 1" loading="lazy" />
+    <div class="prompt-overlay">
+      <div class="prompt-content-wrapper">
+        <div class="prompt-scroll">
+          <div class="prompt-text">A creative romantic digital photo collage featuring a young handsome man in a black shirt and white trousers. The main subject is a full-body cutout placed slightly left, turned back and smiling over hes shoulder, wearing a peacock black embellished shirt. Behind and around him is a semi-circular collage of multiple black-and-white portrait shots of the same man, each in different expressions and poses, arranged in curved segments. The background is a soft light grey. Wear sunglasses</div>
+        </div>
+        <button class="copy-btn" onclick="copyPrompt(event, this, `A%20creative%20romantic%20digital%20photo%20collage%20featuring%20a%20young%20handsome%20man%20in%20a%20black%20shirt%20and%20white%20trousers.%20The%20main%20subject%20is%20a%20full-body%20cutout%20placed%20slightly%20left%2C%20turned%20back%20and%20smiling%20over%20hes%20shoulder%2C%20wearing%20a%20peacock%20black%20embellished%20shirt.%20Behind%20and%20around%20him%20is%20a%20semi-circular%20collage%20of%20multiple%20black-and-white%20portrait%20shots%20of%20the%20same%20man%2C%20each%20in%20different%20expressions%20and%20poses%2C%20arranged%20in%20curved%20segments.%20The%20background%20is%20a%20soft%20light%20grey.%20Wear%20sunglasses`)">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="card" onclick="openModal(this)">
+    <div class="click-hint">Tap to view</div>
+    <button class="close-btn" onclick="closeModal(event, this)">×</button>
+    <img src="promts%20%20and%20image/2/2.png" alt="Prompt Image 2" loading="lazy" />
+    <div class="prompt-overlay">
+      <div class="prompt-content-wrapper">
+        <div class="prompt-scroll">
+          <div class="prompt-text">A conceptual dual-mood portrait of a handsome young man standing outdoors during golden sunset lighting. The left side shows him smiling confidently in warm sunlight, wearing a casual red t-shirt and blue jeans, with stylish dark hair and a hopeful expression. he is pulling back a torn paper wall revealing a darker grayscale version of himself on the other side — sad, introverted, and looking down with folded arms against a cracked concrete background. Symbolic contrast between</div>
+        </div>
+        <button class="copy-btn" onclick="copyPrompt(event, this, `A%20conceptual%20dual-mood%20portrait%20of%20a%20handsome%20young%20man%20standing%20outdoors%20during%20golden%20sunset%20lighting.%20The%20left%20side%20shows%20him%20smiling%20confidently%20in%20warm%20sunlight%2C%20wearing%20a%20casual%20red%20t-shirt%20and%20blue%20jeans%2C%20with%20stylish%20dark%20hair%20and%20a%20hopeful%20expression.%20he%20is%20pulling%20back%20a%20torn%20paper%20wall%20revealing%20a%20darker%20grayscale%20version%20of%20himself%20on%20the%20other%20side%20%E2%80%94%20sad%2C%20introverted%2C%20and%20looking%20down%20with%20folded%20arms%20against%20a%20cracked%20concrete%20background.%20Symbolic%20contrast%20between`)">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="card" onclick="openModal(this)">
+    <div class="click-hint">Tap to view</div>
+    <button class="close-btn" onclick="closeModal(event, this)">×</button>
+    <img src="promts%20%20and%20image/3/3.png" alt="Prompt Image 3" loading="lazy" />
+    <div class="prompt-overlay">
+      <div class="prompt-content-wrapper">
+        <div class="prompt-scroll">
+          <div class="prompt-text">Ultra-realistic cinematic portrait. Use ONLY reference face
+image — identity preservation highest priority, zero changes
+to any facial feature. Preserve exactly: hairstyle — dark
+black naturally curly/coily tight curls, short-medium length,
+voluminous natural afro-curl texture, golden-brown rim light
+highlighting curl edges. Hairline exact. Eyebrows dark defined.
+Eye shape exact — eyes looking sideways away from camera,
+cool distant gaze. Nose exact. Lips slightly parted,
+relaxed natural expression. Full beard — medium density,
+well defined jawline, mustache connected, dark black,
+slightly groomed. Sharp jawline exact. Warm skin tone,
+natural texture. Do NOT alter any feature whatsoever.
+SUNGLASSES: Small narrow rectangular sunglasses —
+thin dark frame, small lens, tinted dark,
+sitting mid-nose, slightly low, Y2K vintage style.
+ACCESSORIES: Dark chunky watch on right wrist.
+Dark bold ring on left hand finger.
+POSE & EXPRESSION: Full body shot — head to feet.
+Sitting on concrete stairs, body reclined back slightly,
+leaning against metal railing right side.
+Right leg bent — knee raised, arm resting on knee,
+hand hanging loosely. Left leg extended forward.
+Body 3/4 angle, head turned LEFT —
+looking away, cool unbothered distant gaze,
+lips slightly parted, effortless attitude.
+OUTFIT: All white shalwar kameez — loose comfortable fit,
+long kurta below knee, mandarin collar, full sleeve,
+natural cotton wrinkles. White shalwar loose wide leg.
+Teal dark green suede sneakers — white laces,
+colorful contrast against white outfit.
+SETTING: Concrete stairs — multiple wide steps,
+light grey stone texture. Metal handrail right side.
+Dark moody night background — dark grey wall behind.
+Strong bright backlight directly behind subject —
+explosive halo glow around body, lens flare shooting
+horizontally, golden warm rim light on curly hair edges.
+Secondary bokeh light orb left background.
+Dark atmospheric night setting overall.
+LIGHTING: Strong dramatic backlight — bright halo rim
+on hair shoulders and body edges, golden warm curl tips
+glowing, anamorphic lens flare, face slightly darker
+from backlight contrast, moody cinematic night feel.
+URDU TEXT OVERLAY — EXACT & AESTHETIC:
+Bold elegant Urdu Nastaliq calligraphy text
+beautifully integrated into image —
+NOT just slapped on top, feels like part of image.
+Text positioned lower third or center of image,
+slightly diagonal or straight placement —
+feels editorial and intentional.
+Text exact:
+"چہروں کی رونق چھیننے والوں سے
+دوبارہ ملاقات نہ ہی ہو تو بہتر ہے 🖤"
+Text style — bold beautiful Nastaliq calligraphy,
+white color with very subtle dark shadow behind
+for depth, slightly glowing —
+like text is lit by same backlight as subject,
+bold weight but elegant, NOT harsh or blocky,
+text feels like poetry written in air,
+size — large enough to read clearly,
+not too overwhelming, balanced with image.
+Small 🖤 black heart at end naturally included.
+COLOR GRADE: Dark moody night — deep blacks,
+bright warm backlight, white outfit glowing,
+teal sneaker accent, golden rim on hair,
+cinematic night grade, medium film grain.
+Photorealistic, full body, ultra sharp face,
+zero AI artifacts, no extra watermark.
+Gnrat kro</div>
+        </div>
+        <button class="copy-btn" onclick="copyPrompt(event, this, `Ultra-realistic%20cinematic%20portrait.%20Use%20ONLY%20reference%20face%0D%0Aimage%20%E2%80%94%20identity%20preservation%20highest%20priority%2C%20zero%20changes%0D%0Ato%20any%20facial%20feature.%20Preserve%20exactly%3A%20hairstyle%20%E2%80%94%20dark%0D%0Ablack%20naturally%20curly%2Fcoily%20tight%20curls%2C%20short-medium%20length%2C%0D%0Avoluminous%20natural%20afro-curl%20texture%2C%20golden-brown%20rim%20light%0D%0Ahighlighting%20curl%20edges.%20Hairline%20exact.%20Eyebrows%20dark%20defined.%0D%0AEye%20shape%20exact%20%E2%80%94%20eyes%20looking%20sideways%20away%20from%20camera%2C%0D%0Acool%20distant%20gaze.%20Nose%20exact.%20Lips%20slightly%20parted%2C%0D%0Arelaxed%20natural%20expression.%20Full%20beard%20%E2%80%94%20medium%20density%2C%0D%0Awell%20defined%20jawline%2C%20mustache%20connected%2C%20dark%20black%2C%0D%0Aslightly%20groomed.%20Sharp%20jawline%20exact.%20Warm%20skin%20tone%2C%0D%0Anatural%20texture.%20Do%20NOT%20alter%20any%20feature%20whatsoever.%0D%0ASUNGLASSES%3A%20Small%20narrow%20rectangular%20sunglasses%20%E2%80%94%0D%0Athin%20dark%20frame%2C%20small%20lens%2C%20tinted%20dark%2C%0D%0Asitting%20mid-nose%2C%20slightly%20low%2C%20Y2K%20vintage%20style.%0D%0AACCESSORIES%3A%20Dark%20chunky%20watch%20on%20right%20wrist.%0D%0ADark%20bold%20ring%20on%20left%20hand%20finger.%0D%0APOSE%20%26%20EXPRESSION%3A%20Full%20body%20shot%20%E2%80%94%20head%20to%20feet.%0D%0ASitting%20on%20concrete%20stairs%2C%20body%20reclined%20back%20slightly%2C%0D%0Aleaning%20against%20metal%20railing%20right%20side.%0D%0ARight%20leg%20bent%20%E2%80%94%20knee%20raised%2C%20arm%20resting%20on%20knee%2C%0D%0Ahand%20hanging%20loosely.%20Left%20leg%20extended%20forward.%0D%0ABody%203%2F4%20angle%2C%20head%20turned%20LEFT%20%E2%80%94%0D%0Alooking%20away%2C%20cool%20unbothered%20distant%20gaze%2C%0D%0Alips%20slightly%20parted%2C%20effortless%20attitude.%0D%0AOUTFIT%3A%20All%20white%20shalwar%20kameez%20%E2%80%94%20loose%20comfortable%20fit%2C%0D%0Along%20kurta%20below%20knee%2C%20mandarin%20collar%2C%20full%20sleeve%2C%0D%0Anatural%20cotton%20wrinkles.%20White%20shalwar%20loose%20wide%20leg.%0D%0ATeal%20dark%20green%20suede%20sneakers%20%E2%80%94%20white%20laces%2C%0D%0Acolorful%20contrast%20against%20white%20outfit.%0D%0ASETTING%3A%20Concrete%20stairs%20%E2%80%94%20multiple%20wide%20steps%2C%0D%0Alight%20grey%20stone%20texture.%20Metal%20handrail%20right%20side.%0D%0ADark%20moody%20night%20background%20%E2%80%94%20dark%20grey%20wall%20behind.%0D%0AStrong%20bright%20backlight%20directly%20behind%20subject%20%E2%80%94%0D%0Aexplosive%20halo%20glow%20around%20body%2C%20lens%20flare%20shooting%0D%0Ahorizontally%2C%20golden%20warm%20rim%20light%20on%20curly%20hair%20edges.%0D%0ASecondary%20bokeh%20light%20orb%20left%20background.%0D%0ADark%20atmospheric%20night%20setting%20overall.%0D%0ALIGHTING%3A%20Strong%20dramatic%20backlight%20%E2%80%94%20bright%20halo%20rim%0D%0Aon%20hair%20shoulders%20and%20body%20edges%2C%20golden%20warm%20curl%20tips%0D%0Aglowing%2C%20anamorphic%20lens%20flare%2C%20face%20slightly%20darker%0D%0Afrom%20backlight%20contrast%2C%20moody%20cinematic%20night%20feel.%0D%0AURDU%20TEXT%20OVERLAY%20%E2%80%94%20EXACT%20%26%20AESTHETIC%3A%0D%0ABold%20elegant%20Urdu%20Nastaliq%20calligraphy%20text%0D%0Abeautifully%20integrated%20into%20image%20%E2%80%94%0D%0ANOT%20just%20slapped%20on%20top%2C%20feels%20like%20part%20of%20image.%0D%0AText%20positioned%20lower%20third%20or%20center%20of%20image%2C%0D%0Aslightly%20diagonal%20or%20straight%20placement%20%E2%80%94%0D%0Afeels%20editorial%20and%20intentional.%0D%0AText%20exact%3A%0D%0A%22%DA%86%DB%81%D8%B1%D9%88%DA%BA%20%DA%A9%DB%8C%20%D8%B1%D9%88%D9%86%D9%82%20%DA%86%DA%BE%DB%8C%D9%86%D9%86%DB%92%20%D9%88%D8%A7%D9%84%D9%88%DA%BA%20%D8%B3%DB%92%0D%0A%D8%AF%D9%88%D8%A8%D8%A7%D8%B1%DB%81%20%D9%85%D9%84%D8%A7%D9%82%D8%A7%D8%AA%20%D9%86%DB%81%20%DB%81%DB%8C%20%DB%81%D9%88%20%D8%AA%D9%88%20%D8%A8%DB%81%D8%AA%D8%B1%20%DB%81%DB%92%20%F0%9F%96%A4%22%0D%0AText%20style%20%E2%80%94%20bold%20beautiful%20Nastaliq%20calligraphy%2C%0D%0Awhite%20color%20with%20very%20subtle%20dark%20shadow%20behind%0D%0Afor%20depth%2C%20slightly%20glowing%20%E2%80%94%0D%0Alike%20text%20is%20lit%20by%20same%20backlight%20as%20subject%2C%0D%0Abold%20weight%20but%20elegant%2C%20NOT%20harsh%20or%20blocky%2C%0D%0Atext%20feels%20like%20poetry%20written%20in%20air%2C%0D%0Asize%20%E2%80%94%20large%20enough%20to%20read%20clearly%2C%0D%0Anot%20too%20overwhelming%2C%20balanced%20with%20image.%0D%0ASmall%20%F0%9F%96%A4%20black%20heart%20at%20end%20naturally%20included.%0D%0ACOLOR%20GRADE%3A%20Dark%20moody%20night%20%E2%80%94%20deep%20blacks%2C%0D%0Abright%20warm%20backlight%2C%20white%20outfit%20glowing%2C%0D%0Ateal%20sneaker%20accent%2C%20golden%20rim%20on%20hair%2C%0D%0Acinematic%20night%20grade%2C%20medium%20film%20grain.%0D%0APhotorealistic%2C%20full%20body%2C%20ultra%20sharp%20face%2C%0D%0Azero%20AI%20artifacts%2C%20no%20extra%20watermark.%0D%0AGnrat%20kro`)">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="card" onclick="openModal(this)">
+    <div class="click-hint">Tap to view</div>
+    <button class="close-btn" onclick="closeModal(event, this)">×</button>
+    <img src="promts%20%20and%20image/4/4.png" alt="Prompt Image 4" loading="lazy" />
+    <div class="prompt-overlay">
+      <div class="prompt-content-wrapper">
+        <div class="prompt-scroll">
+          <div class="prompt-text">Give the exact 8k ultra image. A cinematic, double-exposure style photo of a man with a beard and styled hair, leaning against a grey Royal Enfield motorcycle on a misty road. He wears a dark grey button-up shirt, black trousers, and white sneakers, with his hands in his pockets. In the background, a large, faded, desaturated close-up of his face blends seamlessly into a moody, forested backdrop with soft lighting and subtle orange embers floating in the air wear sunglasses.</div>
+        </div>
+        <button class="copy-btn" onclick="copyPrompt(event, this, `Give%20the%20exact%208k%20ultra%20image.%20A%20cinematic%2C%20double-exposure%20style%20photo%20of%20a%20man%20with%20a%20beard%20and%20styled%20hair%2C%20leaning%20against%20a%20grey%20Royal%20Enfield%20motorcycle%20on%20a%20misty%20road.%20He%20wears%20a%20dark%20grey%20button-up%20shirt%2C%20black%20trousers%2C%20and%20white%20sneakers%2C%20with%20his%20hands%20in%20his%20pockets.%20In%20the%20background%2C%20a%20large%2C%20faded%2C%20desaturated%20close-up%20of%20his%20face%20blends%20seamlessly%20into%20a%20moody%2C%20forested%20backdrop%20with%20soft%20lighting%20and%20subtle%20orange%20embers%20floating%20in%20the%20air%20wear%20sunglasses.`)">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="card" onclick="openModal(this)">
+    <div class="click-hint">Tap to view</div>
+    <button class="close-btn" onclick="closeModal(event, this)">×</button>
+    <img src="promts%20%20and%20image/5/5.png" alt="Prompt Image 5" loading="lazy" />
+    <div class="prompt-overlay">
+      <div class="prompt-content-wrapper">
+        <div class="prompt-scroll">
+          <div class="prompt-text">A medium-shot portrait of a handsome young South Asian man standing outdoors in a lush green park, smiling warmly at the camera. He is wearing a traditional white embroidered chikankari kurta pajama with a matching white dupatta draped over his shoulders. He has well-styled black hair, a neatly trimmed beard, and is wearing round black sunglasses. On his wrists, he has simple black bracelets. He is standing near an ornate, black curved metallic garden fence. Natural daytime lighting, beautiful soft bokeh background with green trees, captured with an 85mm lens, f/1.8 aperture, cinematic lighting, ultra-realistic, 8k resolution.</div>
+        </div>
+        <button class="copy-btn" onclick="copyPrompt(event, this, `A%20medium-shot%20portrait%20of%20a%20handsome%20young%20South%20Asian%20man%20standing%20outdoors%20in%20a%20lush%20green%20park%2C%20smiling%20warmly%20at%20the%20camera.%20He%20is%20wearing%20a%20traditional%20white%20embroidered%20chikankari%20kurta%20pajama%20with%20a%20matching%20white%20dupatta%20draped%20over%20his%20shoulders.%20He%20has%20well-styled%20black%20hair%2C%20a%20neatly%20trimmed%20beard%2C%20and%20is%20wearing%20round%20black%20sunglasses.%20On%20his%20wrists%2C%20he%20has%20simple%20black%20bracelets.%20He%20is%20standing%20near%20an%20ornate%2C%20black%20curved%20metallic%20garden%20fence.%20Natural%20daytime%20lighting%2C%20beautiful%20soft%20bokeh%20background%20with%20green%20trees%2C%20captured%20with%20an%2085mm%20lens%2C%20f%2F1.8%20aperture%2C%20cinematic%20lighting%2C%20ultra-realistic%2C%208k%20resolution.`)">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="card" onclick="openModal(this)">
+    <div class="click-hint">Tap to view</div>
+    <button class="close-btn" onclick="closeModal(event, this)">×</button>
+    <img src="promts%20%20and%20image/6/6.png" alt="Prompt Image 6" loading="lazy" />
+    <div class="prompt-overlay">
+      <div class="prompt-content-wrapper">
+        <div class="prompt-scroll">
+          <div class="prompt-text">Ultra-realistic cinematic half-body portrait of the same young man from the uploaded reference image, keeping face, hair, skin tone, and body shape exactly unchanged. Leaning sideways against the black metal fence while slightly turning his head toward the camera, soft smile, relaxed mood. Wearing the exact same stylish all black cotton panjabi with subtle white fine embroidery on the collar and cuffs, slightly rolled sleeves, loose white wide-leg pajama, polished black loafers, and silver metal watch on the left wrist. Same realistic outdoor sidewalk background with green trees and blurry street, natural daylight, cinematic bokeh, side-angle DSLR photography, shallow depth of field, sharp focus on face, ultra-detailed skin and fabric texture, HDR, masterpiece quality, 4K. Keep my face 100% same as in the reference image</div>
+        </div>
+        <button class="copy-btn" onclick="copyPrompt(event, this, `Ultra-realistic%20cinematic%20half-body%20portrait%20of%20the%20same%20young%20man%20from%20the%20uploaded%20reference%20image%2C%20keeping%20face%2C%20hair%2C%20skin%20tone%2C%20and%20body%20shape%20exactly%20unchanged.%20Leaning%20sideways%20against%20the%20black%20metal%20fence%20while%20slightly%20turning%20his%20head%20toward%20the%20camera%2C%20soft%20smile%2C%20relaxed%20mood.%20Wearing%20the%20exact%20same%20stylish%20all%20black%20cotton%20panjabi%20with%20subtle%20white%20fine%20embroidery%20on%20the%20collar%20and%20cuffs%2C%20slightly%20rolled%20sleeves%2C%20loose%20white%20wide-leg%20pajama%2C%20polished%20black%20loafers%2C%20and%20silver%20metal%20watch%20on%20the%20left%20wrist.%20Same%20realistic%20outdoor%20sidewalk%20background%20with%20green%20trees%20and%20blurry%20street%2C%20natural%20daylight%2C%20cinematic%20bokeh%2C%20side-angle%20DSLR%20photography%2C%20shallow%20depth%20of%20field%2C%20sharp%20focus%20on%20face%2C%20ultra-detailed%20skin%20and%20fabric%20texture%2C%20HDR%2C%20masterpiece%20quality%2C%204K.%20Keep%20my%20face%20100%25%20same%20as%20in%20the%20reference%20image`)">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="card" onclick="openModal(this)">
+    <div class="click-hint">Tap to view</div>
+    <button class="close-btn" onclick="closeModal(event, this)">×</button>
+    <img src="promts%20%20and%20image/7/7.png" alt="Prompt Image 7" loading="lazy" />
+    <div class="prompt-overlay">
+      <div class="prompt-content-wrapper">
+        <div class="prompt-scroll">
+          <div class="prompt-text">Generate an ultra realistic cinematic mass hero poster with stylish wavy hair, loose strands and well groomed, of the uploaded handsome man walking confidently in front of a giant glowing red lion face, intense fiery lion eyes in background, wearing an open black over coat over an open collar polished black shirt, black outfit with deep shadows, round black sunglasses with gold rim, fire reflections, thick golden ring written K, powerful attitude, dramatic red smoke atmosphere, burning ember particles, dark black and blood red color palette, fiery aura lighting, moody cinematic shadows, hyper detailed lion fur texture, epic Tollywood action movie vibe, premium VFX composition, volumetric lighting, centered composition, luxury gangster aesthetic, high contrast lighting, ultra sharp focus, realistic skin texture, smoke and fire effects, intense depth, poster design style, 8K ultra HD, hyper realistic Photoshop edit, masterpiece quality, cinematic background, glowing red energy, heroic mass look, stylish fashion editorial feel. Maintain the face same as the uploaded photo. Aspect ratio 4:5.</div>
+        </div>
+        <button class="copy-btn" onclick="copyPrompt(event, this, `Generate%20an%20ultra%20realistic%20cinematic%20mass%20hero%20poster%20with%20stylish%20wavy%20hair%2C%20loose%20strands%20and%20well%20groomed%2C%20of%20the%20uploaded%20handsome%20man%20walking%20confidently%20in%20front%20of%20a%20giant%20glowing%20red%20lion%20face%2C%20intense%20fiery%20lion%20eyes%20in%20background%2C%20wearing%20an%20open%20black%20over%20coat%20over%20an%20open%20collar%20polished%20black%20shirt%2C%20black%20outfit%20with%20deep%20shadows%2C%20round%20black%20sunglasses%20with%20gold%20rim%2C%20fire%20reflections%2C%20thick%20golden%20ring%20written%20K%2C%20powerful%20attitude%2C%20dramatic%20red%20smoke%20atmosphere%2C%20burning%20ember%20particles%2C%20dark%20black%20and%20blood%20red%20color%20palette%2C%20fiery%20aura%20lighting%2C%20moody%20cinematic%20shadows%2C%20hyper%20detailed%20lion%20fur%20texture%2C%20epic%20Tollywood%20action%20movie%20vibe%2C%20premium%20VFX%20composition%2C%20volumetric%20lighting%2C%20centered%20composition%2C%20luxury%20gangster%20aesthetic%2C%20high%20contrast%20lighting%2C%20ultra%20sharp%20focus%2C%20realistic%20skin%20texture%2C%20smoke%20and%20fire%20effects%2C%20intense%20depth%2C%20poster%20design%20style%2C%208K%20ultra%20HD%2C%20hyper%20realistic%20Photoshop%20edit%2C%20masterpiece%20quality%2C%20cinematic%20background%2C%20glowing%20red%20energy%2C%20heroic%20mass%20look%2C%20stylish%20fashion%20editorial%20feel.%20Maintain%20the%20face%20same%20as%20the%20uploaded%20photo.%20Aspect%20ratio%204%3A5.`)">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="card" onclick="openModal(this)">
+    <div class="click-hint">Tap to view</div>
+    <button class="close-btn" onclick="closeModal(event, this)">×</button>
+    <img src="promts%20%20and%20image/8/8.png" alt="Prompt Image 8" loading="lazy" />
+    <div class="prompt-overlay">
+      <div class="prompt-content-wrapper">
+        <div class="prompt-scroll">
+          <div class="prompt-text">1. Google Gemini 
+2. Upload Your Image
+3. Prompt ✅
+
+A stylish South Asian man in his late 20s with a short beard and modern quiff hairstyle, wearing black wayfarer sunglasses. He is leaning casually against the front grille of a dark grey Land Rover Defender on an empty asphalt road. Pose: full body, weight shifted to one leg with ankles crossed, both hands in the pockets of grey cargo pants. He wears a black short-sleeve button-up camp collar shirt, white low-top sneakers, and a silver wristwatch on his left wrist. Head turned to his left, looking away from camera with a confident expression. Background: lush green hills and trees, overcast daylight, shallow depth of field. Photorealistic, 85mm lens, vertical portrait, fashion photography style, sharp focus on subject. Size 3:4 image generate</div>
+        </div>
+        <button class="copy-btn" onclick="copyPrompt(event, this, `1.%20Google%20Gemini%20%0D%0A2.%20Upload%20Your%20Image%0D%0A3.%20Prompt%20%E2%9C%85%0D%0A%0D%0AA%20stylish%20South%20Asian%20man%20in%20his%20late%2020s%20with%20a%20short%20beard%20and%20modern%20quiff%20hairstyle%2C%20wearing%20black%20wayfarer%20sunglasses.%20He%20is%20leaning%20casually%20against%20the%20front%20grille%20of%20a%20dark%20grey%20Land%20Rover%20Defender%20on%20an%20empty%20asphalt%20road.%20Pose%3A%20full%20body%2C%20weight%20shifted%20to%20one%20leg%20with%20ankles%20crossed%2C%20both%20hands%20in%20the%20pockets%20of%20grey%20cargo%20pants.%20He%20wears%20a%20black%20short-sleeve%20button-up%20camp%20collar%20shirt%2C%20white%20low-top%20sneakers%2C%20and%20a%20silver%20wristwatch%20on%20his%20left%20wrist.%20Head%20turned%20to%20his%20left%2C%20looking%20away%20from%20camera%20with%20a%20confident%20expression.%20Background%3A%20lush%20green%20hills%20and%20trees%2C%20overcast%20daylight%2C%20shallow%20depth%20of%20field.%20Photorealistic%2C%2085mm%20lens%2C%20vertical%20portrait%2C%20fashion%20photography%20style%2C%20sharp%20focus%20on%20subject.%20Size%203%3A4%20image%20generate`)">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="card" onclick="openModal(this)">
+    <div class="click-hint">Tap to view</div>
+    <button class="close-btn" onclick="closeModal(event, this)">×</button>
+    <img src="promts%20%20and%20image/9/9.png" alt="Prompt Image 9" loading="lazy" />
+    <div class="prompt-overlay">
+      <div class="prompt-content-wrapper">
+        <div class="prompt-scroll">
+          <div class="prompt-text">A Caucasian man, appearing to be in his late 40s to early 50s, (100% the uploaded image 1) is positioned on the left side of the frame, facing in profile to the right. He has a stern expression, wearing a black suit jacket, white dress shirt, and black trousers. He holds a silver handgun in his right hand, angled downwards. A Asian woman, ( 100% the reference image 2) appearing to be in her late 30s, is on the right, facing in profile to the left. She has long, dark hair, striking features, and a confident expression with her arms crossed. She wears a form-fitting black gown with a high slit, black stiletto heels, and a thigh holster holding a silver handgun. Both individuals are back-to-back. The background is a clean, bright white, creating a stark and minimalist setting that emphasizes the subjects. The lighting is even and professional, casting subtle shadows. The composition is a medium shot, focusing on the upper bodies and legs of the subjects, conveying a powerful and action-oriented atmosphere.</div>
+        </div>
+        <button class="copy-btn" onclick="copyPrompt(event, this, `A%20Caucasian%20man%2C%20appearing%20to%20be%20in%20his%20late%2040s%20to%20early%2050s%2C%20(100%25%20the%20uploaded%20image%201)%20is%20positioned%20on%20the%20left%20side%20of%20the%20frame%2C%20facing%20in%20profile%20to%20the%20right.%20He%20has%20a%20stern%20expression%2C%20wearing%20a%20black%20suit%20jacket%2C%20white%20dress%20shirt%2C%20and%20black%20trousers.%20He%20holds%20a%20silver%20handgun%20in%20his%20right%20hand%2C%20angled%20downwards.%20A%20Asian%20woman%2C%20(%20100%25%20the%20reference%20image%202)%20appearing%20to%20be%20in%20her%20late%2030s%2C%20is%20on%20the%20right%2C%20facing%20in%20profile%20to%20the%20left.%20She%20has%20long%2C%20dark%20hair%2C%20striking%20features%2C%20and%20a%20confident%20expression%20with%20her%20arms%20crossed.%20She%20wears%20a%20form-fitting%20black%20gown%20with%20a%20high%20slit%2C%20black%20stiletto%20heels%2C%20and%20a%20thigh%20holster%20holding%20a%20silver%20handgun.%20Both%20individuals%20are%20back-to-back.%20The%20background%20is%20a%20clean%2C%20bright%20white%2C%20creating%20a%20stark%20and%20minimalist%20setting%20that%20emphasizes%20the%20subjects.%20The%20lighting%20is%20even%20and%20professional%2C%20casting%20subtle%20shadows.%20The%20composition%20is%20a%20medium%20shot%2C%20focusing%20on%20the%20upper%20bodies%20and%20legs%20of%20the%20subjects%2C%20conveying%20a%20powerful%20and%20action-oriented%20atmosphere.`)">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="card" onclick="openModal(this)">
+    <div class="click-hint">Tap to view</div>
+    <button class="close-btn" onclick="closeModal(event, this)">×</button>
+    <img src="promts%20%20and%20image/10/10.png" alt="Prompt Image 10" loading="lazy" />
+    <div class="prompt-overlay">
+      <div class="prompt-content-wrapper">
+        <div class="prompt-scroll">
+          <div class="prompt-text">Movie Poster Concept🔥
+.
+.
+
+Dark cinematic movie poster of a stylish young man leaning against a black muscle car in a rainy urban street, wearing a black leather jacket, black sunglasses, oversized dark jeans, and boots, moody attitude, dramatic shadows, gritty textured wall background with bold red racing stripes, “FAST & FURIOUS” inspired typography, neon reflections on wet ground, luxury sports car with glowing red taillights, intense action movie vibe, high contrast lighting, ultra realistic photography, masculine aesthetic, cinematic composition, Hollywood poster style, detailed textures, dark red and black color palette, IMAX movie poster look, 8k ultra HD, photorealistic, powerful and rebellious mood.
+#fblifestyle #gemini #trending</div>
+        </div>
+        <button class="copy-btn" onclick="copyPrompt(event, this, `Movie%20Poster%20Concept%F0%9F%94%A5%0D%0A.%0D%0A.%0D%0A%0D%0ADark%20cinematic%20movie%20poster%20of%20a%20stylish%20young%20man%20leaning%20against%20a%20black%20muscle%20car%20in%20a%20rainy%20urban%20street%2C%20wearing%20a%20black%20leather%20jacket%2C%20black%20sunglasses%2C%20oversized%20dark%20jeans%2C%20and%20boots%2C%20moody%20attitude%2C%20dramatic%20shadows%2C%20gritty%20textured%20wall%20background%20with%20bold%20red%20racing%20stripes%2C%20%E2%80%9CFAST%20%26%20FURIOUS%E2%80%9D%20inspired%20typography%2C%20neon%20reflections%20on%20wet%20ground%2C%20luxury%20sports%20car%20with%20glowing%20red%20taillights%2C%20intense%20action%20movie%20vibe%2C%20high%20contrast%20lighting%2C%20ultra%20realistic%20photography%2C%20masculine%20aesthetic%2C%20cinematic%20composition%2C%20Hollywood%20poster%20style%2C%20detailed%20textures%2C%20dark%20red%20and%20black%20color%20palette%2C%20IMAX%20movie%20poster%20look%2C%208k%20ultra%20HD%2C%20photorealistic%2C%20powerful%20and%20rebellious%20mood.%0D%0A%23fblifestyle%20%23gemini%20%23trending`)">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="card" onclick="openModal(this)">
+    <div class="click-hint">Tap to view</div>
+    <button class="close-btn" onclick="closeModal(event, this)">×</button>
+    <img src="promts%20%20and%20image/11/11.png" alt="Prompt Image 11" loading="lazy" />
+    <div class="prompt-overlay">
+      <div class="prompt-content-wrapper">
+        <div class="prompt-scroll">
+          <div class="prompt-text">Ultra-realistic cinematic movie poster collage. Use ONLY reference face image — identity preservation highest priority, zero changes to any facial feature. Preserve exactly: YOUR exact natural hairstyle — dark brown-black naturally wavy/curly voluminous hair, medium length, textured and slightly tousled with golden-brown highlights catching light, hairline exact. Eyebrows dark defined. Eye shape exact — eyes looking directly into camera with cold confident intense gaze. Nose exact. Lips natural relaxed. Medium beard — defined jawline, mustache connected, natural dark stubble. Sharp jawline exact. Warm skin tone. DO NOT alter any feature. Identity absolute priority.
+
+MAIN SUBJECT — CENTER FRONT FULL COLOR: Upper body — waist to head, dominating center-right of poster. Body turned slightly LEFT — 3/4 angle, back somewhat toward camera, head turned sharply RIGHT — looking back over shoulder directly into camera with cold dangerous confident expression. Chin slightly raised, jaw set. Dark classic wayfarer sunglasses — thick black frame, dark lenses. Dark smart watch on left wrist — visible. Expression — cold, unbothered, quiet villain-hero authority energy.
+
+OUTFIT MAIN: Dark grey-black plaid/checkered flannel shirt — dark tones, subtle plaid pattern, full sleeve slightly rolled, collar open, relaxed fitted style. Real fabric texture visible throughout.
+
+BACKGROUND LARGE FADED FACE — UPPER: Giant close-up of same person's face — filling entire upper background, heavily desaturated dark grey monochrome, faded and blended into background, face slightly tilted, cold intense eyes staring forward, partial face visible, ghostly powerful presence behind everything.
+
+LEFT SIDE — THREE SMALLER B&W FRAMES: Three smaller versions of same person, stacked vertically on left side, each with diagonal motion blur/speed lines effect cutting through them, dark monochrome treatment:
+
+Frame 1 TOP LEFT: Upper body — hand raised to chin thoughtfully, fingers touching chin, elbow raised, sunglasses on, looking sideways, contemplative expression. Dark shirt. Motion blur diagonal lines cutting through frame.
+
+Frame 2 MIDDLE LEFT: Upper body — arm raised, fist near face or chest, aggressive powerful pose, sunglasses on, serious intense expression, body slightly angled. Motion blur effect.
+
+Frame 3 BOTTOM LEFT: Upper body — arms crossed on chest, sunglasses on, looking downward with brooding expression, dark moody lighting. Motion blur diagonal lines.
+
+All three frames — heavily desaturated near black and white, dramatic moody lighting, diagonal speed lines or brush stroke motion effect cutting through each frame.
+
+BACKGROUND ENVIRONMENT: Dramatic dark apocalyptic cityscape — burning ruined city skyline in far background, buildings silhouetted against dramatic stormy sky, bright golden-orange glowing light source on horizon — sun or explosion creating powerful backlight. Dark stormy clouds swirling above. Red-orange ember particles floating in air. Dark smoke rising from background. Overall — epic dark cinematic end-of-world atmosphere.
+
+LIGHTING MAIN SUBJECT: Strong dramatic warm golden-orange backlight from horizon behind — rim light creating golden halo on hair edges, warm amber glow on shoulder and right side of jacket, individual hair strands catching golden light. Cool dark fill on face front — dramatic contrast. Overall moody cinematic lighting.
+
+TEXT ELEMENTS — EXACT PLACEMENT:
+
+Upper center-left area small white text:
+"I DON'T
+FOLLOW
+THE CROWD,
+I MAKE MY
+OWN PATH"
+Small caps, minimal spacing, elegant.
+
+Right side center white text:
+"SILENT
+PEOPLE
+HAVE
+THE
+LOUDEST
+MINDS"
+Larger than other texts, bold caps, spaced out letters.
+
+Bottom left small white text:
+"FOCUS
+MINDSET
+SUCCESS"
+Very small caps.
+
+Bottom right small white text:
+"BUILT IN SILENCE
+MOVING IN
+LEGACY"
+Small caps, elegant.
+
+Cursive signature/watermark — bottom left and bottom right, subtle handwritten style.
+
+Small decorative lines above some text blocks — thin horizontal dash lines.
+
+COLOR GRADE: Dark cinematic — deep blacks dominant, warm golden-orange glow from background horizon, main subject with warm rim light and cool dark face, left side frames monochrome grey, red-orange ember particles scattered, overall dark dramatic moody atmosphere. High contrast. Heavy film grain throughout. Professional movie poster quality. Zero AI artifacts, no extra watermark.</div>
+        </div>
+        <button class="copy-btn" onclick="copyPrompt(event, this, `Ultra-realistic%20cinematic%20movie%20poster%20collage.%20Use%20ONLY%20reference%20face%20image%20%E2%80%94%20identity%20preservation%20highest%20priority%2C%20zero%20changes%20to%20any%20facial%20feature.%20Preserve%20exactly%3A%20YOUR%20exact%20natural%20hairstyle%20%E2%80%94%20dark%20brown-black%20naturally%20wavy%2Fcurly%20voluminous%20hair%2C%20medium%20length%2C%20textured%20and%20slightly%20tousled%20with%20golden-brown%20highlights%20catching%20light%2C%20hairline%20exact.%20Eyebrows%20dark%20defined.%20Eye%20shape%20exact%20%E2%80%94%20eyes%20looking%20directly%20into%20camera%20with%20cold%20confident%20intense%20gaze.%20Nose%20exact.%20Lips%20natural%20relaxed.%20Medium%20beard%20%E2%80%94%20defined%20jawline%2C%20mustache%20connected%2C%20natural%20dark%20stubble.%20Sharp%20jawline%20exact.%20Warm%20skin%20tone.%20DO%20NOT%20alter%20any%20feature.%20Identity%20absolute%20priority.%0D%0A%0D%0AMAIN%20SUBJECT%20%E2%80%94%20CENTER%20FRONT%20FULL%20COLOR%3A%20Upper%20body%20%E2%80%94%20waist%20to%20head%2C%20dominating%20center-right%20of%20poster.%20Body%20turned%20slightly%20LEFT%20%E2%80%94%203%2F4%20angle%2C%20back%20somewhat%20toward%20camera%2C%20head%20turned%20sharply%20RIGHT%20%E2%80%94%20looking%20back%20over%20shoulder%20directly%20into%20camera%20with%20cold%20dangerous%20confident%20expression.%20Chin%20slightly%20raised%2C%20jaw%20set.%20Dark%20classic%20wayfarer%20sunglasses%20%E2%80%94%20thick%20black%20frame%2C%20dark%20lenses.%20Dark%20smart%20watch%20on%20left%20wrist%20%E2%80%94%20visible.%20Expression%20%E2%80%94%20cold%2C%20unbothered%2C%20quiet%20villain-hero%20authority%20energy.%0D%0A%0D%0AOUTFIT%20MAIN%3A%20Dark%20grey-black%20plaid%2Fcheckered%20flannel%20shirt%20%E2%80%94%20dark%20tones%2C%20subtle%20plaid%20pattern%2C%20full%20sleeve%20slightly%20rolled%2C%20collar%20open%2C%20relaxed%20fitted%20style.%20Real%20fabric%20texture%20visible%20throughout.%0D%0A%0D%0ABACKGROUND%20LARGE%20FADED%20FACE%20%E2%80%94%20UPPER%3A%20Giant%20close-up%20of%20same%20person's%20face%20%E2%80%94%20filling%20entire%20upper%20background%2C%20heavily%20desaturated%20dark%20grey%20monochrome%2C%20faded%20and%20blended%20into%20background%2C%20face%20slightly%20tilted%2C%20cold%20intense%20eyes%20staring%20forward%2C%20partial%20face%20visible%2C%20ghostly%20powerful%20presence%20behind%20everything.%0D%0A%0D%0ALEFT%20SIDE%20%E2%80%94%20THREE%20SMALLER%20B%26W%20FRAMES%3A%20Three%20smaller%20versions%20of%20same%20person%2C%20stacked%20vertically%20on%20left%20side%2C%20each%20with%20diagonal%20motion%20blur%2Fspeed%20lines%20effect%20cutting%20through%20them%2C%20dark%20monochrome%20treatment%3A%0D%0A%0D%0AFrame%201%20TOP%20LEFT%3A%20Upper%20body%20%E2%80%94%20hand%20raised%20to%20chin%20thoughtfully%2C%20fingers%20touching%20chin%2C%20elbow%20raised%2C%20sunglasses%20on%2C%20looking%20sideways%2C%20contemplative%20expression.%20Dark%20shirt.%20Motion%20blur%20diagonal%20lines%20cutting%20through%20frame.%0D%0A%0D%0AFrame%202%20MIDDLE%20LEFT%3A%20Upper%20body%20%E2%80%94%20arm%20raised%2C%20fist%20near%20face%20or%20chest%2C%20aggressive%20powerful%20pose%2C%20sunglasses%20on%2C%20serious%20intense%20expression%2C%20body%20slightly%20angled.%20Motion%20blur%20effect.%0D%0A%0D%0AFrame%203%20BOTTOM%20LEFT%3A%20Upper%20body%20%E2%80%94%20arms%20crossed%20on%20chest%2C%20sunglasses%20on%2C%20looking%20downward%20with%20brooding%20expression%2C%20dark%20moody%20lighting.%20Motion%20blur%20diagonal%20lines.%0D%0A%0D%0AAll%20three%20frames%20%E2%80%94%20heavily%20desaturated%20near%20black%20and%20white%2C%20dramatic%20moody%20lighting%2C%20diagonal%20speed%20lines%20or%20brush%20stroke%20motion%20effect%20cutting%20through%20each%20frame.%0D%0A%0D%0ABACKGROUND%20ENVIRONMENT%3A%20Dramatic%20dark%20apocalyptic%20cityscape%20%E2%80%94%20burning%20ruined%20city%20skyline%20in%20far%20background%2C%20buildings%20silhouetted%20against%20dramatic%20stormy%20sky%2C%20bright%20golden-orange%20glowing%20light%20source%20on%20horizon%20%E2%80%94%20sun%20or%20explosion%20creating%20powerful%20backlight.%20Dark%20stormy%20clouds%20swirling%20above.%20Red-orange%20ember%20particles%20floating%20in%20air.%20Dark%20smoke%20rising%20from%20background.%20Overall%20%E2%80%94%20epic%20dark%20cinematic%20end-of-world%20atmosphere.%0D%0A%0D%0ALIGHTING%20MAIN%20SUBJECT%3A%20Strong%20dramatic%20warm%20golden-orange%20backlight%20from%20horizon%20behind%20%E2%80%94%20rim%20light%20creating%20golden%20halo%20on%20hair%20edges%2C%20warm%20amber%20glow%20on%20shoulder%20and%20right%20side%20of%20jacket%2C%20individual%20hair%20strands%20catching%20golden%20light.%20Cool%20dark%20fill%20on%20face%20front%20%E2%80%94%20dramatic%20contrast.%20Overall%20moody%20cinematic%20lighting.%0D%0A%0D%0ATEXT%20ELEMENTS%20%E2%80%94%20EXACT%20PLACEMENT%3A%0D%0A%0D%0AUpper%20center-left%20area%20small%20white%20text%3A%0D%0A%22I%20DON'T%0D%0AFOLLOW%0D%0ATHE%20CROWD%2C%0D%0AI%20MAKE%20MY%0D%0AOWN%20PATH%22%0D%0ASmall%20caps%2C%20minimal%20spacing%2C%20elegant.%0D%0A%0D%0ARight%20side%20center%20white%20text%3A%0D%0A%22SILENT%0D%0APEOPLE%0D%0AHAVE%0D%0ATHE%0D%0ALOUDEST%0D%0AMINDS%22%0D%0ALarger%20than%20other%20texts%2C%20bold%20caps%2C%20spaced%20out%20letters.%0D%0A%0D%0ABottom%20left%20small%20white%20text%3A%0D%0A%22FOCUS%0D%0AMINDSET%0D%0ASUCCESS%22%0D%0AVery%20small%20caps.%0D%0A%0D%0ABottom%20right%20small%20white%20text%3A%0D%0A%22BUILT%20IN%20SILENCE%0D%0AMOVING%20IN%0D%0ALEGACY%22%0D%0ASmall%20caps%2C%20elegant.%0D%0A%0D%0ACursive%20signature%2Fwatermark%20%E2%80%94%20bottom%20left%20and%20bottom%20right%2C%20subtle%20handwritten%20style.%0D%0A%0D%0ASmall%20decorative%20lines%20above%20some%20text%20blocks%20%E2%80%94%20thin%20horizontal%20dash%20lines.%0D%0A%0D%0ACOLOR%20GRADE%3A%20Dark%20cinematic%20%E2%80%94%20deep%20blacks%20dominant%2C%20warm%20golden-orange%20glow%20from%20background%20horizon%2C%20main%20subject%20with%20warm%20rim%20light%20and%20cool%20dark%20face%2C%20left%20side%20frames%20monochrome%20grey%2C%20red-orange%20ember%20particles%20scattered%2C%20overall%20dark%20dramatic%20moody%20atmosphere.%20High%20contrast.%20Heavy%20film%20grain%20throughout.%20Professional%20movie%20poster%20quality.%20Zero%20AI%20artifacts%2C%20no%20extra%20watermark.`)">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="card" onclick="openModal(this)">
+    <div class="click-hint">Tap to view</div>
+    <button class="close-btn" onclick="closeModal(event, this)">×</button>
+    <img src="promts%20%20and%20image/12/12.png" alt="Prompt Image 12" loading="lazy" />
+    <div class="prompt-overlay">
+      <div class="prompt-content-wrapper">
+        <div class="prompt-scroll">
+          <div class="prompt-text">Prompt 🥰🔰👇 
+
+Hyper realistic young South Asian male standing near a giant waterfall with massive green mountains behind, refreshing summer atmosphere, cool water mist in air, cloudy weather, wearing black half sleeve shirt and beige cargo pants, stylish sunglasses, realistic face details, ultra detailed nature background, cinematic lighting, DSLR photography, ultra HD 8K quality, adventure travel vibe.. Do not change my face</div>
+        </div>
+        <button class="copy-btn" onclick="copyPrompt(event, this, `Prompt%20%F0%9F%A5%B0%F0%9F%94%B0%F0%9F%91%87%20%0D%0A%0D%0AHyper%20realistic%20young%20South%20Asian%20male%20standing%20near%20a%20giant%20waterfall%20with%20massive%20green%20mountains%20behind%2C%20refreshing%20summer%20atmosphere%2C%20cool%20water%20mist%20in%20air%2C%20cloudy%20weather%2C%20wearing%20black%20half%20sleeve%20shirt%20and%20beige%20cargo%20pants%2C%20stylish%20sunglasses%2C%20realistic%20face%20details%2C%20ultra%20detailed%20nature%20background%2C%20cinematic%20lighting%2C%20DSLR%20photography%2C%20ultra%20HD%208K%20quality%2C%20adventure%20travel%20vibe..%20Do%20not%20change%20my%20face`)">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="card" onclick="openModal(this)">
+    <div class="click-hint">Tap to view</div>
+    <button class="close-btn" onclick="closeModal(event, this)">×</button>
+    <img src="promts%20%20and%20image/13/13.png" alt="Prompt Image 13" loading="lazy" />
+    <div class="prompt-overlay">
+      <div class="prompt-content-wrapper">
+        <div class="prompt-scroll">
+          <div class="prompt-text">Photorealistic DSLR portrait. FACE IDENTITY LOCK — use uploaded reference photo, preserve every facial feature exactly: same hairstyle, same eyes, same nose, same lips, same beard stubble pattern, same jawline, same skin tone — zero changes, zero deviation, absolute highest priority.
+ 
+Man sitting cross-legged on rustic brick cobblestone ground, both palms raised upward at shoulder level fingers spread open, big genuine happy smile teeth showing, eyes wide looking upward with childlike excitement and wonder.
+ 
+White crew neck t-shirt, light blue ripped distressed jeans, white sneakers, silver bracelet on wrist, thin chain necklace at collar.
+ 
+CLOUD — KEY ELEMENT: Large dramatic fluffy white cumulus cloud floating and hovering directly above subject between his raised hands — cloud pure white, extremely volumetric and three dimensional, soft cotton-like texture, realistic cloud physics, slightly luminous from sunlight, massive size filling upper half of frame, cloud casting soft shadow downward on subject below.
+ 
+FALLING PARTICLES — EXACT: Soft white fluffy cotton-like pieces and chunks breaking off from cloud — scattering and falling all around subject in every direction, various sizes from large chunks to tiny wisps, some sharp focus some motion blurred, pieces falling on hair and shoulders, white particles covering ground around subject, magical snow-like atmosphere created by falling cloud cotton pieces — NOT rain, NOT actual snow — white fluffy cloud cotton pieces falling like magical snow.
+ 
+SETTING: Outdoor rustic European courtyard — dark reddish brown brick cobblestone paving ground, white textured stone plaster wall right side with stones embedded, traditional rustic building left background with dark wooden beam roof and tiled roofing, large weeping willow tree left background with long hanging branches and green leaves, charming heritage village atmosphere.
+ 
+LIGHTING: Bright natural soft daylight — slightly overcast bright white sky, diffused even light from above, cloud glowing brightly from sunlight, fresh outdoor natural feel, soft shadows on ground.
+ 
+COLOR GRADE: Bright natural tones — clean bright whites of cloud and falling pieces and shirt, light blue ripped jeans, warm reddish brick ground, natural warm skin tone, green foliage background, fresh airy bright atmosphere, subtle film grain.
+ 
+Shot on Sony A7III 35mm f/2.0, full body visible head to feet, ultra photorealistic, real skin pores, real fabric texture visible, cloud volume realistic, falling cotton pieces physically accurate, brick ground detail real, seamless magical surreal integration, zero plastic AI look, zero AI artifacts, no watermark. Gnrat kro ratio 9by16Isko use krke gnrat kro na yr wo pic same yahi chehra
+IMPORTANT — Use ONLY my uploaded face reference image for the facial structure and identity. My face must remain EXACTLY the same as my real appearance with zero identity change. Preserve my exact hairstyle, hairline, forehead shape, eyebrows, eye shape, nose structure, lips, beard density, moustache style, jawline, skin tone, facial texture, masculine proportions, and all natural imperfections exactly as shown in the uploaded image. Do NOT beautify, cartoonize, smooth skin, feminize, or replace my face with a random celebrity/model face. Identity preservation is the highest priority. The final result must look like a real cinematic professional portrait of ME, not AI art.</div>
+        </div>
+        <button class="copy-btn" onclick="copyPrompt(event, this, `Photorealistic%20DSLR%20portrait.%20FACE%20IDENTITY%20LOCK%20%E2%80%94%20use%20uploaded%20reference%20photo%2C%20preserve%20every%20facial%20feature%20exactly%3A%20same%20hairstyle%2C%20same%20eyes%2C%20same%20nose%2C%20same%20lips%2C%20same%20beard%20stubble%20pattern%2C%20same%20jawline%2C%20same%20skin%20tone%20%E2%80%94%20zero%20changes%2C%20zero%20deviation%2C%20absolute%20highest%20priority.%0D%0A%20%0D%0AMan%20sitting%20cross-legged%20on%20rustic%20brick%20cobblestone%20ground%2C%20both%20palms%20raised%20upward%20at%20shoulder%20level%20fingers%20spread%20open%2C%20big%20genuine%20happy%20smile%20teeth%20showing%2C%20eyes%20wide%20looking%20upward%20with%20childlike%20excitement%20and%20wonder.%0D%0A%20%0D%0AWhite%20crew%20neck%20t-shirt%2C%20light%20blue%20ripped%20distressed%20jeans%2C%20white%20sneakers%2C%20silver%20bracelet%20on%20wrist%2C%20thin%20chain%20necklace%20at%20collar.%0D%0A%20%0D%0ACLOUD%20%E2%80%94%20KEY%20ELEMENT%3A%20Large%20dramatic%20fluffy%20white%20cumulus%20cloud%20floating%20and%20hovering%20directly%20above%20subject%20between%20his%20raised%20hands%20%E2%80%94%20cloud%20pure%20white%2C%20extremely%20volumetric%20and%20three%20dimensional%2C%20soft%20cotton-like%20texture%2C%20realistic%20cloud%20physics%2C%20slightly%20luminous%20from%20sunlight%2C%20massive%20size%20filling%20upper%20half%20of%20frame%2C%20cloud%20casting%20soft%20shadow%20downward%20on%20subject%20below.%0D%0A%20%0D%0AFALLING%20PARTICLES%20%E2%80%94%20EXACT%3A%20Soft%20white%20fluffy%20cotton-like%20pieces%20and%20chunks%20breaking%20off%20from%20cloud%20%E2%80%94%20scattering%20and%20falling%20all%20around%20subject%20in%20every%20direction%2C%20various%20sizes%20from%20large%20chunks%20to%20tiny%20wisps%2C%20some%20sharp%20focus%20some%20motion%20blurred%2C%20pieces%20falling%20on%20hair%20and%20shoulders%2C%20white%20particles%20covering%20ground%20around%20subject%2C%20magical%20snow-like%20atmosphere%20created%20by%20falling%20cloud%20cotton%20pieces%20%E2%80%94%20NOT%20rain%2C%20NOT%20actual%20snow%20%E2%80%94%20white%20fluffy%20cloud%20cotton%20pieces%20falling%20like%20magical%20snow.%0D%0A%20%0D%0ASETTING%3A%20Outdoor%20rustic%20European%20courtyard%20%E2%80%94%20dark%20reddish%20brown%20brick%20cobblestone%20paving%20ground%2C%20white%20textured%20stone%20plaster%20wall%20right%20side%20with%20stones%20embedded%2C%20traditional%20rustic%20building%20left%20background%20with%20dark%20wooden%20beam%20roof%20and%20tiled%20roofing%2C%20large%20weeping%20willow%20tree%20left%20background%20with%20long%20hanging%20branches%20and%20green%20leaves%2C%20charming%20heritage%20village%20atmosphere.%0D%0A%20%0D%0ALIGHTING%3A%20Bright%20natural%20soft%20daylight%20%E2%80%94%20slightly%20overcast%20bright%20white%20sky%2C%20diffused%20even%20light%20from%20above%2C%20cloud%20glowing%20brightly%20from%20sunlight%2C%20fresh%20outdoor%20natural%20feel%2C%20soft%20shadows%20on%20ground.%0D%0A%20%0D%0ACOLOR%20GRADE%3A%20Bright%20natural%20tones%20%E2%80%94%20clean%20bright%20whites%20of%20cloud%20and%20falling%20pieces%20and%20shirt%2C%20light%20blue%20ripped%20jeans%2C%20warm%20reddish%20brick%20ground%2C%20natural%20warm%20skin%20tone%2C%20green%20foliage%20background%2C%20fresh%20airy%20bright%20atmosphere%2C%20subtle%20film%20grain.%0D%0A%20%0D%0AShot%20on%20Sony%20A7III%2035mm%20f%2F2.0%2C%20full%20body%20visible%20head%20to%20feet%2C%20ultra%20photorealistic%2C%20real%20skin%20pores%2C%20real%20fabric%20texture%20visible%2C%20cloud%20volume%20realistic%2C%20falling%20cotton%20pieces%20physically%20accurate%2C%20brick%20ground%20detail%20real%2C%20seamless%20magical%20surreal%20integration%2C%20zero%20plastic%20AI%20look%2C%20zero%20AI%20artifacts%2C%20no%20watermark.%20Gnrat%20kro%20ratio%209by16Isko%20use%20krke%20gnrat%20kro%20na%20yr%20wo%20pic%20same%20yahi%20chehra%0D%0AIMPORTANT%20%E2%80%94%20Use%20ONLY%20my%20uploaded%20face%20reference%20image%20for%20the%20facial%20structure%20and%20identity.%20My%20face%20must%20remain%20EXACTLY%20the%20same%20as%20my%20real%20appearance%20with%20zero%20identity%20change.%20Preserve%20my%20exact%20hairstyle%2C%20hairline%2C%20forehead%20shape%2C%20eyebrows%2C%20eye%20shape%2C%20nose%20structure%2C%20lips%2C%20beard%20density%2C%20moustache%20style%2C%20jawline%2C%20skin%20tone%2C%20facial%20texture%2C%20masculine%20proportions%2C%20and%20all%20natural%20imperfections%20exactly%20as%20shown%20in%20the%20uploaded%20image.%20Do%20NOT%20beautify%2C%20cartoonize%2C%20smooth%20skin%2C%20feminize%2C%20or%20replace%20my%20face%20with%20a%20random%20celebrity%2Fmodel%20face.%20Identity%20preservation%20is%20the%20highest%20priority.%20The%20final%20result%20must%20look%20like%20a%20real%20cinematic%20professional%20portrait%20of%20ME%2C%20not%20AI%20art.`)">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="card" onclick="openModal(this)">
+    <div class="click-hint">Tap to view</div>
+    <button class="close-btn" onclick="closeModal(event, this)">×</button>
+    <img src="promts%20%20and%20image/14/14.png" alt="Prompt Image 14" loading="lazy" />
+    <div class="prompt-overlay">
+      <div class="prompt-content-wrapper">
+        <div class="prompt-scroll">
+          <div class="prompt-text">𝗣𝗿𝗼𝗺𝗽𝘁 👇
+"A high-quality cinematic digital portrait of a stylish young man with a voluminous quiff hairstyle. In the foreground, a full-body shot of him walking towards the camera with hands in the pockets of a light pink half shirt, light grey slim-fit jeans, White sneakers. Black eyes sunglasses, In the background, a large, faded semi-transparent close-up of his face looking into the distance, creating a double-exposure effect. The background is a smooth, purple, pink orange.
+frame size 9:16</div>
+        </div>
+        <button class="copy-btn" onclick="copyPrompt(event, this, `%F0%9D%97%A3%F0%9D%97%BF%F0%9D%97%BC%F0%9D%97%BA%F0%9D%97%BD%F0%9D%98%81%20%F0%9F%91%87%0D%0A%22A%20high-quality%20cinematic%20digital%20portrait%20of%20a%20stylish%20young%20man%20with%20a%20voluminous%20quiff%20hairstyle.%20In%20the%20foreground%2C%20a%20full-body%20shot%20of%20him%20walking%20towards%20the%20camera%20with%20hands%20in%20the%20pockets%20of%20a%20light%20pink%20half%20shirt%2C%20light%20grey%20slim-fit%20jeans%2C%20White%20sneakers.%20Black%20eyes%20sunglasses%2C%20In%20the%20background%2C%20a%20large%2C%20faded%20semi-transparent%20close-up%20of%20his%20face%20looking%20into%20the%20distance%2C%20creating%20a%20double-exposure%20effect.%20The%20background%20is%20a%20smooth%2C%20purple%2C%20pink%20orange.%0D%0Aframe%20size%209%3A16`)">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="card" onclick="openModal(this)">
+    <div class="click-hint">Tap to view</div>
+    <button class="close-btn" onclick="closeModal(event, this)">×</button>
+    <img src="promts%20%20and%20image/15/15.png" alt="Prompt Image 15" loading="lazy" />
+    <div class="prompt-overlay">
+      <div class="prompt-content-wrapper">
+        <div class="prompt-scroll">
+          <div class="prompt-text"></div>
+        </div>
+        <button class="copy-btn" onclick="copyPrompt(event, this, ``)">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="card" onclick="openModal(this)">
+    <div class="click-hint">Tap to view</div>
+    <button class="close-btn" onclick="closeModal(event, this)">×</button>
+    <img src="promts%20%20and%20image/16/16.png" alt="Prompt Image 16" loading="lazy" />
+    <div class="prompt-overlay">
+      <div class="prompt-content-wrapper">
+        <div class="prompt-scroll">
+          <div class="prompt-text">A highly detailed, photorealistic portrait of a handsome young South Asian man sitting comfortably on a decorative, white, two-wheeled garden carriage. He is wearing a rich maroon kurta with intricate gold embroidery around the neckline, black trousers, and crisp white sneakers. He has neatly styled dark hair, a subtle smile, and is looking directly at the camera with his hands gently clasped in his lap. He wears a silver bracelet on his right wrist and a dark smartwatch on his left. The carriage features a curved canopy beautifully decorated with creeping green vines and small pink and white flowers. The background is a lush, sunlit garden with a shallow depth of field (bokeh effect), featuring blurred bright green grass and vibrant yellow and orange flowers. Shot with an 85mm lens, soft natural lighting, vibrant colors, 8k resolution, cinematic. Keep original face and hairstyle 100% reference</div>
+        </div>
+        <button class="copy-btn" onclick="copyPrompt(event, this, `A%20highly%20detailed%2C%20photorealistic%20portrait%20of%20a%20handsome%20young%20South%20Asian%20man%20sitting%20comfortably%20on%20a%20decorative%2C%20white%2C%20two-wheeled%20garden%20carriage.%20He%20is%20wearing%20a%20rich%20maroon%20kurta%20with%20intricate%20gold%20embroidery%20around%20the%20neckline%2C%20black%20trousers%2C%20and%20crisp%20white%20sneakers.%20He%20has%20neatly%20styled%20dark%20hair%2C%20a%20subtle%20smile%2C%20and%20is%20looking%20directly%20at%20the%20camera%20with%20his%20hands%20gently%20clasped%20in%20his%20lap.%20He%20wears%20a%20silver%20bracelet%20on%20his%20right%20wrist%20and%20a%20dark%20smartwatch%20on%20his%20left.%20The%20carriage%20features%20a%20curved%20canopy%20beautifully%20decorated%20with%20creeping%20green%20vines%20and%20small%20pink%20and%20white%20flowers.%20The%20background%20is%20a%20lush%2C%20sunlit%20garden%20with%20a%20shallow%20depth%20of%20field%20(bokeh%20effect)%2C%20featuring%20blurred%20bright%20green%20grass%20and%20vibrant%20yellow%20and%20orange%20flowers.%20Shot%20with%20an%2085mm%20lens%2C%20soft%20natural%20lighting%2C%20vibrant%20colors%2C%208k%20resolution%2C%20cinematic.%20Keep%20original%20face%20and%20hairstyle%20100%25%20reference`)">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="card" onclick="openModal(this)">
+    <div class="click-hint">Tap to view</div>
+    <button class="close-btn" onclick="closeModal(event, this)">×</button>
+    <img src="promts%20%20and%20image/17/17.png" alt="Prompt Image 17" loading="lazy" />
+    <div class="prompt-overlay">
+      <div class="prompt-content-wrapper">
+        <div class="prompt-scroll">
+          <div class="prompt-text">Prompt 🥰🔰👇
+
+Ultra realistic romantic plus-size South Asian couple standing closely on a narrow jungle pathway surrounded by lush green tropical plants and sunlight filtering through the trees, beautiful chubby girl with soft curvy body, glowing natural skin, wearing a light olive green floral short summer dress with full sleeves, smiling happily while looking upward, handsome young boy gently kissing her neck, romantic intimate pose, boy wearing a pure white 100% cotton casual shirt with rolled sleeves and faded blue jeans, realistic fabric texture, soft natural daylight, candid photography style, cinematic depth of field, ultra detailed skin texture, realistic hair strands, DSLR quality, dreamy bokeh background, tropical forest atmosphere, natural shadows, highly detailed 8K ultra HD, emotional romantic vibe, vertical portrait composition, realistic couple photography, summer season mood, premium color grading, ultra sharp focus. Do not change my face</div>
+        </div>
+        <button class="copy-btn" onclick="copyPrompt(event, this, `Prompt%20%F0%9F%A5%B0%F0%9F%94%B0%F0%9F%91%87%0D%0A%0D%0AUltra%20realistic%20romantic%20plus-size%20South%20Asian%20couple%20standing%20closely%20on%20a%20narrow%20jungle%20pathway%20surrounded%20by%20lush%20green%20tropical%20plants%20and%20sunlight%20filtering%20through%20the%20trees%2C%20beautiful%20chubby%20girl%20with%20soft%20curvy%20body%2C%20glowing%20natural%20skin%2C%20wearing%20a%20light%20olive%20green%20floral%20short%20summer%20dress%20with%20full%20sleeves%2C%20smiling%20happily%20while%20looking%20upward%2C%20handsome%20young%20boy%20gently%20kissing%20her%20neck%2C%20romantic%20intimate%20pose%2C%20boy%20wearing%20a%20pure%20white%20100%25%20cotton%20casual%20shirt%20with%20rolled%20sleeves%20and%20faded%20blue%20jeans%2C%20realistic%20fabric%20texture%2C%20soft%20natural%20daylight%2C%20candid%20photography%20style%2C%20cinematic%20depth%20of%20field%2C%20ultra%20detailed%20skin%20texture%2C%20realistic%20hair%20strands%2C%20DSLR%20quality%2C%20dreamy%20bokeh%20background%2C%20tropical%20forest%20atmosphere%2C%20natural%20shadows%2C%20highly%20detailed%208K%20ultra%20HD%2C%20emotional%20romantic%20vibe%2C%20vertical%20portrait%20composition%2C%20realistic%20couple%20photography%2C%20summer%20season%20mood%2C%20premium%20color%20grading%2C%20ultra%20sharp%20focus.%20Do%20not%20change%20my%20face`)">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="card" onclick="openModal(this)">
+    <div class="click-hint">Tap to view</div>
+    <button class="close-btn" onclick="closeModal(event, this)">×</button>
+    <img src="promts%20%20and%20image/18/18.png" alt="Prompt Image 18" loading="lazy" />
+    <div class="prompt-overlay">
+      <div class="prompt-content-wrapper">
+        <div class="prompt-scroll">
+          <div class="prompt-text">𝗣𝗿𝗼𝗺𝗽𝘁 👇
+A man with a trimmed beard and styled hair, wearing a Wearing light pink shirt (open collar), white slim-fit trousers,  black sunglasses, wristwatch. and white sneakers. He is standing at the base of an escalator in a modern mall. Body facing camera, slight three-quarter stance, holding sunglasses in both hands near waist level. He wears a large black wristwatch on left wrist. Background shows blurred escalator with two people ascending, glass railings, indoor lighting. Full body shot, vertical frame, moody cool tones, sharp focus, realistic photography style.
+Size 4 5 ratio 100% use my upload reference image image generate</div>
+        </div>
+        <button class="copy-btn" onclick="copyPrompt(event, this, `%F0%9D%97%A3%F0%9D%97%BF%F0%9D%97%BC%F0%9D%97%BA%F0%9D%97%BD%F0%9D%98%81%20%F0%9F%91%87%0D%0AA%20man%20with%20a%20trimmed%20beard%20and%20styled%20hair%2C%20wearing%20a%20Wearing%20light%20pink%20shirt%20(open%20collar)%2C%20white%20slim-fit%20trousers%2C%20%20black%20sunglasses%2C%20wristwatch.%20and%20white%20sneakers.%20He%20is%20standing%20at%20the%20base%20of%20an%20escalator%20in%20a%20modern%20mall.%20Body%20facing%20camera%2C%20slight%20three-quarter%20stance%2C%20holding%20sunglasses%20in%20both%20hands%20near%20waist%20level.%20He%20wears%20a%20large%20black%20wristwatch%20on%20left%20wrist.%20Background%20shows%20blurred%20escalator%20with%20two%20people%20ascending%2C%20glass%20railings%2C%20indoor%20lighting.%20Full%20body%20shot%2C%20vertical%20frame%2C%20moody%20cool%20tones%2C%20sharp%20focus%2C%20realistic%20photography%20style.%0D%0ASize%204%205%20ratio%20100%25%20use%20my%20upload%20reference%20image%20image%20generate`)">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="card" onclick="openModal(this)">
+    <div class="click-hint">Tap to view</div>
+    <button class="close-btn" onclick="closeModal(event, this)">×</button>
+    <img src="promts%20%20and%20image/19/19.png" alt="Prompt Image 19" loading="lazy" />
+    <div class="prompt-overlay">
+      <div class="prompt-content-wrapper">
+        <div class="prompt-scroll">
+          <div class="prompt-text">A photorealistic mirror selfie of a stylish young South Asian man wearing a crisp white traditional kurta and matching white trousers. He has short black hair with a fade, a neatly trimmed beard, and is wearing dark square sunglasses and a black smartwatch. He is holding a white smartphone in his right hand to take the selfie, with his left hand casually resting in his pocket. He is posing in front of a large, arched floor mirror that features a warm, glowing LED backlight around its edge. The reflection in the mirror shows a bright, minimalist modern living room with light gray walls, a cream-colored sofa, a small green potted plant on a side table, and framed wall art with the cursive word "deepak". Soft, diffused, natural lighting, highly detailed. Keep original face and hairstyle 100% reference</div>
+        </div>
+        <button class="copy-btn" onclick="copyPrompt(event, this, `A%20photorealistic%20mirror%20selfie%20of%20a%20stylish%20young%20South%20Asian%20man%20wearing%20a%20crisp%20white%20traditional%20kurta%20and%20matching%20white%20trousers.%20He%20has%20short%20black%20hair%20with%20a%20fade%2C%20a%20neatly%20trimmed%20beard%2C%20and%20is%20wearing%20dark%20square%20sunglasses%20and%20a%20black%20smartwatch.%20He%20is%20holding%20a%20white%20smartphone%20in%20his%20right%20hand%20to%20take%20the%20selfie%2C%20with%20his%20left%20hand%20casually%20resting%20in%20his%20pocket.%20He%20is%20posing%20in%20front%20of%20a%20large%2C%20arched%20floor%20mirror%20that%20features%20a%20warm%2C%20glowing%20LED%20backlight%20around%20its%20edge.%20The%20reflection%20in%20the%20mirror%20shows%20a%20bright%2C%20minimalist%20modern%20living%20room%20with%20light%20gray%20walls%2C%20a%20cream-colored%20sofa%2C%20a%20small%20green%20potted%20plant%20on%20a%20side%20table%2C%20and%20framed%20wall%20art%20with%20the%20cursive%20word%20%22deepak%22.%20Soft%2C%20diffused%2C%20natural%20lighting%2C%20highly%20detailed.%20Keep%20original%20face%20and%20hairstyle%20100%25%20reference`)">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="card" onclick="openModal(this)">
+    <div class="click-hint">Tap to view</div>
+    <button class="close-btn" onclick="closeModal(event, this)">×</button>
+    <img src="promts%20%20and%20image/20/20.png" alt="Prompt Image 20" loading="lazy" />
+    <div class="prompt-overlay">
+      <div class="prompt-content-wrapper">
+        <div class="prompt-scroll">
+          <div class="prompt-text">Prompt.
+Aesthetic lifestyle portrait of a stylish young man sitting confidently at a modern outdoor café, holding a takeaway coffee cup in one hand and a smartphone in the other. He is wearing a fitted red-and-navy plaid flannel shirt with rolled-up sleeves, slim-fit olive-grey chinos, and clean white sneakers with red accents. Well-groomed beard, voluminous styled black hair, and round black sunglasses. Relaxed crossed-leg pose on a black metal chair, luxury wristwatch visible.</div>
+        </div>
+        <button class="copy-btn" onclick="copyPrompt(event, this, `Prompt.%0D%0AAesthetic%20lifestyle%20portrait%20of%20a%20stylish%20young%20man%20sitting%20confidently%20at%20a%20modern%20outdoor%20caf%C3%A9%2C%20holding%20a%20takeaway%20coffee%20cup%20in%20one%20hand%20and%20a%20smartphone%20in%20the%20other.%20He%20is%20wearing%20a%20fitted%20red-and-navy%20plaid%20flannel%20shirt%20with%20rolled-up%20sleeves%2C%20slim-fit%20olive-grey%20chinos%2C%20and%20clean%20white%20sneakers%20with%20red%20accents.%20Well-groomed%20beard%2C%20voluminous%20styled%20black%20hair%2C%20and%20round%20black%20sunglasses.%20Relaxed%20crossed-leg%20pose%20on%20a%20black%20metal%20chair%2C%20luxury%20wristwatch%20visible.`)">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="card" onclick="openModal(this)">
+    <div class="click-hint">Tap to view</div>
+    <button class="close-btn" onclick="closeModal(event, this)">×</button>
+    <img src="promts%20%20and%20image/21/21.png" alt="Prompt Image 21" loading="lazy" />
+    <div class="prompt-overlay">
+      <div class="prompt-content-wrapper">
+        <div class="prompt-scroll">
+          <div class="prompt-text">𝗣𝗿𝗼𝗺𝗽𝘁 👇
+A high-quality, professional photograph of a young, stylish South Asian man in his 20s, with short, well-styled hair and wearing dark, fashionable sunglasses. If the reference image includes a beard, then he should have a well-groomed beard; if the reference image does not include a beard, then he should be clean-shaven. He is wearing a loose-fitting bright cream polo t-shirt and black jeans.
+white sneakers.
+
+He is seated on the rider's seat of a black KTM RC 390 sports motorcycle, leaning slightly forward against the fuel tank, with his left foot placed firmly on the ground and his right foot resting on the footpeg. His left hand rests near the edge of the seat, while his right hand is placed confidently on the fuel tank.
+
+The motorcycle features bold white custom livery on the side fairing, including a large "Gk ABIR" logo and branding, with "KTM" written below it in the official font. Near the headlight area, smaller text reads "@Gk Abir" and "RACE COMPETITION".
+
+The motorcycle has a realistic
+
+Indian-style number plate (white background with black text), clean and official-looking, with "Raj La 00-0000" written clearly in standard number plate font, naturally integrated (not edited or stylized), with proper spacing and alignment like a real Indian registration plate. The background is a soft-focus (bokeh) scene of lush green trees along a countryside road, with a mix of direct and diffused natural daylight. The motorcycle is positioned on a slightly rough dirt road. The overall composition is a dynamic side profile shot, capturing the man's gaze directed off to the side, giving a strong sense of cool confidence and attitude. The focus is sharp on the subject's face and the detailed branding on the motorcycle, with a shallow depth of field enhancing the professional cinematic look.</div>
+        </div>
+        <button class="copy-btn" onclick="copyPrompt(event, this, `%F0%9D%97%A3%F0%9D%97%BF%F0%9D%97%BC%F0%9D%97%BA%F0%9D%97%BD%F0%9D%98%81%20%F0%9F%91%87%0D%0AA%20high-quality%2C%20professional%20photograph%20of%20a%20young%2C%20stylish%20South%20Asian%20man%20in%20his%2020s%2C%20with%20short%2C%20well-styled%20hair%20and%20wearing%20dark%2C%20fashionable%20sunglasses.%20If%20the%20reference%20image%20includes%20a%20beard%2C%20then%20he%20should%20have%20a%20well-groomed%20beard%3B%20if%20the%20reference%20image%20does%20not%20include%20a%20beard%2C%20then%20he%20should%20be%20clean-shaven.%20He%20is%20wearing%20a%20loose-fitting%20bright%20cream%20polo%20t-shirt%20and%20black%20jeans.%0D%0Awhite%20sneakers.%0D%0A%0D%0AHe%20is%20seated%20on%20the%20rider's%20seat%20of%20a%20black%20KTM%20RC%20390%20sports%20motorcycle%2C%20leaning%20slightly%20forward%20against%20the%20fuel%20tank%2C%20with%20his%20left%20foot%20placed%20firmly%20on%20the%20ground%20and%20his%20right%20foot%20resting%20on%20the%20footpeg.%20His%20left%20hand%20rests%20near%20the%20edge%20of%20the%20seat%2C%20while%20his%20right%20hand%20is%20placed%20confidently%20on%20the%20fuel%20tank.%0D%0A%0D%0AThe%20motorcycle%20features%20bold%20white%20custom%20livery%20on%20the%20side%20fairing%2C%20including%20a%20large%20%22Gk%20ABIR%22%20logo%20and%20branding%2C%20with%20%22KTM%22%20written%20below%20it%20in%20the%20official%20font.%20Near%20the%20headlight%20area%2C%20smaller%20text%20reads%20%22%40Gk%20Abir%22%20and%20%22RACE%20COMPETITION%22.%0D%0A%0D%0AThe%20motorcycle%20has%20a%20realistic%0D%0A%0D%0AIndian-style%20number%20plate%20(white%20background%20with%20black%20text)%2C%20clean%20and%20official-looking%2C%20with%20%22Raj%20La%2000-0000%22%20written%20clearly%20in%20standard%20number%20plate%20font%2C%20naturally%20integrated%20(not%20edited%20or%20stylized)%2C%20with%20proper%20spacing%20and%20alignment%20like%20a%20real%20Indian%20registration%20plate.%20The%20background%20is%20a%20soft-focus%20(bokeh)%20scene%20of%20lush%20green%20trees%20along%20a%20countryside%20road%2C%20with%20a%20mix%20of%20direct%20and%20diffused%20natural%20daylight.%20The%20motorcycle%20is%20positioned%20on%20a%20slightly%20rough%20dirt%20road.%20The%20overall%20composition%20is%20a%20dynamic%20side%20profile%20shot%2C%20capturing%20the%20man's%20gaze%20directed%20off%20to%20the%20side%2C%20giving%20a%20strong%20sense%20of%20cool%20confidence%20and%20attitude.%20The%20focus%20is%20sharp%20on%20the%20subject's%20face%20and%20the%20detailed%20branding%20on%20the%20motorcycle%2C%20with%20a%20shallow%20depth%20of%20field%20enhancing%20the%20professional%20cinematic%20look.`)">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+  
+  <div class="card" onclick="openModal(this)">
+    <div class="click-hint">Tap to view</div>
+    <button class="close-btn" onclick="closeModal(event, this)">×</button>
+    <img src="promts%20%20and%20image/22/22.png" alt="Prompt Image 22" loading="lazy" />
+    <div class="prompt-overlay">
+      <div class="prompt-content-wrapper">
+        <div class="prompt-scroll">
+          <div class="prompt-text">𝙂𝙄𝙍𝙇𝙎 𝙋𝙍𝙊𝙈𝙋𝙏 👇
+Create a hyper-realistic 8K portrait of the young Indian woman from the uploaded image (Google Gemini refinement), beautiful young woman in a modern Indian sari with thick black embroidered, paired with a shimmering embroidery black and white blouse. She is wearing, intricate floral silver earrings, diamond necklace and has her hair styled in a high heavy ponytail with natural volume and flowing strands cascading over her shoulder. Don't change the facial.</div>
+        </div>
+        <button class="copy-btn" onclick="copyPrompt(event, this, `%F0%9D%99%82%F0%9D%99%84%F0%9D%99%8D%F0%9D%99%87%F0%9D%99%8E%20%F0%9D%99%8B%F0%9D%99%8D%F0%9D%99%8A%F0%9D%99%88%F0%9D%99%8B%F0%9D%99%8F%20%F0%9F%91%87%0D%0ACreate%20a%20hyper-realistic%208K%20portrait%20of%20the%20young%20Indian%20woman%20from%20the%20uploaded%20image%20(Google%20Gemini%20refinement)%2C%20beautiful%20young%20woman%20in%20a%20modern%20Indian%20sari%20with%20thick%20black%20embroidered%2C%20paired%20with%20a%20shimmering%20embroidery%20black%20and%20white%20blouse.%20She%20is%20wearing%2C%20intricate%20floral%20silver%20earrings%2C%20diamond%20necklace%20and%20has%20her%20hair%20styled%20in%20a%20high%20heavy%20ponytail%20with%20natural%20volume%20and%20flowing%20strands%20cascading%20over%20her%20shoulder.%20Don't%20change%20the%20facial.`)">Copy Prompt</button>
+      </div>
+    </div>
+  </div>
+  
+</div>
+
+<script>
+function openModal(card) {
+  if (!card.classList.contains('active')) {
+    card.classList.add('active');
+    document.body.style.overflow = 'hidden'; // prevent background scrolling
+  }
+}
+
+function closeModal(event, btn) {
+  event.stopPropagation();
+  const card = btn.closest('.card');
+  card.classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+function copyPrompt(event, btn, encodedPrompt) {
+  event.stopPropagation();
+  const prompt = decodeURIComponent(encodedPrompt);
+  navigator.clipboard.writeText(prompt).then(() => {
+    const originalText = btn.innerText;
+    btn.innerText = 'Copied! ✓';
+    btn.style.background = 'linear-gradient(135deg, #10b981 0%, #059669 100%)';
+    setTimeout(() => {
+      btn.innerText = originalText;
+      btn.style.background = '';
+    }, 2000);
+  }).catch(err => {
+    console.error('Failed to copy: ', err);
+  });
+}
+
+// Close active cards when clicking outside (on the shadow)
+document.addEventListener('click', (e) => {
+  const activeCard = document.querySelector('.card.active');
+  if (activeCard && !activeCard.contains(e.target)) {
+    activeCard.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+});
+</script>
+
+</body>
+</html>
